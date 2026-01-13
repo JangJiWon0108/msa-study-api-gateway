@@ -1,0 +1,26 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: service-a-route
+          uri: lb://service-a
+          predicates:
+            - Path=/service-a/**   # 클라이언트가 Gateway에 요청할 경로
+          filters:
+            - StripPrefix=1        # /service-a를 제거하고 내부 서비스로 전달
+                                   # 요청 : <ip>:<port>/service-a/hello
+                                   # 서비스 컨트롤러 : mapping("/hello")
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+  instance:
+    prefer-ip-address: true
